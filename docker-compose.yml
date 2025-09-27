@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: demo_db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    environment:
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=demo_db
+      - POSTGRES_USER=demo
+      - POSTGRES_PASSWORD=demo
+    depends_on:
+      - db
+    ports:
+      - "5000:5000"
+    # named volume for app persistent data; host bind-mount for direct host access
+    volumes:
+      - uploads:/app/data
+      - ./host-uploads:/app/hostdata
+
+volumes:
+  db_data:
+  uploads:
+
